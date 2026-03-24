@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<!--
+  FinanceFlow — App de Finanças Pessoais
+  Gustavo Alves · Portfólio Front-end
+  Design idêntico ao portfólio: mesmas fontes,
+  cores, cursor e padrões de layout.
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FinanceFlow — Gustavo Alves</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- Cursor customizado (mesmo do portfólio) -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- ══ HEADER ══ -->
+  <header class="header" id="navbar">
+    <a href="../index.html" class="logo">G.ALVES</a>
+    <span class="project-badge">// FinanceFlow</span>
+    <div class="header-right">
+      <!-- Mês atual + navegação -->
+      <div class="month-nav">
+        <button class="month-btn" id="prevMonth" aria-label="Mês anterior">‹</button>
+        <span class="month-label" id="monthLabel">Março 2026</span>
+        <button class="month-btn" id="nextMonth" aria-label="Próximo mês">›</button>
+      </div>
+      <!-- Botão nova transação -->
+      <button class="btn-new" id="btnOpenModal">
+        <span>+</span> nova transação
+      </button>
+      <a href="../index.html" class="back-link">← portfólio</a>
+    </div>
+  </header>
+
+  <!-- ══ MAIN ══ -->
+  <main class="main">
+
+    <!-- HERO: título + cards de resumo -->
+    <section class="hero-section">
+      <div class="hero-text">
+        <p class="eyebrow">// controle financeiro</p>
+        <h1 class="hero-title">FINANCE<br><span>FLOW</span></h1>
+      </div>
+
+      <!-- Cards de resumo -->
+      <div class="summary-grid">
+
+        <!-- Saldo -->
+        <div class="summary-card summary-card--balance">
+          <p class="card-label">saldo do mês</p>
+          <p class="card-value" id="totalBalance">R$ 0,00</p>
+          <p class="card-status" id="balanceStatus">Nenhuma transação</p>
+        </div>
+
+        <!-- Receitas -->
+        <div class="summary-card summary-card--income">
+          <p class="card-label">// receitas</p>
+          <p class="card-value card-value--income" id="totalIncome">R$ 0,00</p>
+          <p class="card-meta" id="incomeCount">0 entradas</p>
+        </div>
+
+        <!-- Despesas -->
+        <div class="summary-card summary-card--expense">
+          <p class="card-label">// despesas</p>
+          <p class="card-value card-value--expense" id="totalExpense">R$ 0,00</p>
+          <p class="card-meta" id="expenseCount">0 saídas</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- GRADE PRINCIPAL: lista + gráfico -->
+    <section class="content-grid">
+
+      <!-- COLUNA ESQUERDA: lista de transações -->
+      <div class="transactions-col">
+        <div class="col-header">
+          <p class="col-title">// transações</p>
+          <span class="col-count" id="transactionCount">0 registros</span>
+        </div>
+
+        <!-- Estado vazio -->
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">₿</div>
+          <p class="empty-title">Nenhuma transação</p>
+          <p class="empty-sub">Adicione sua primeira transação acima</p>
+        </div>
+
+        <!-- Lista -->
+        <ul class="transaction-list" id="transactionList" role="list"></ul>
+      </div>
+
+      <!-- COLUNA DIREITA: gráfico -->
+      <div class="chart-col">
+        <div class="col-header">
+          <p class="col-title">// gastos por categoria</p>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="categoryChart"></canvas>
+          <div class="chart-empty" id="chartEmpty">
+            <p>sem despesas<br>neste mês</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ══ FOOTER ══ -->
+  <footer class="footer">
+    <p>© 2026 <span>Gustavo Alves</span> — FinanceFlow</p>
+    <p>HTML · CSS · JavaScript · localStorage</p>
+  </footer>
+
+  <!-- ══ MODAL: nova/editar transação ══ -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+
+      <div class="modal-header">
+        <p class="modal-title" id="modalTitle">Nova Transação</p>
+        <button class="modal-close" id="btnCloseModal" aria-label="Fechar">✕</button>
+      </div>
+
+      <!-- Seletor de tipo -->
+      <div class="type-selector">
+        <button class="type-btn active" id="typeIncome" data-type="income">
+          <span class="type-icon">↑</span> Receita
+        </button>
+        <button class="type-btn" id="typeExpense" data-type="expense">
+          <span class="type-icon">↓</span> Despesa
+        </button>
+      </div>
+
+      <!-- Campos do formulário -->
+      <div class="form-body">
+
+        <div class="field">
+          <label class="field-label" for="inputDescription">Descrição</label>
+          <input type="text" id="inputDescription" class="field-input" placeholder="Ex: Salário, Aluguel..." autocomplete="off"/>
+          <span class="field-error" id="errorDescription"></span>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="inputAmount">Valor (R$)</label>
+          <input type="number" id="inputAmount" class="field-input" placeholder="0,00" min="0.01" step="0.01"/>
+          <span class="field-error" id="errorAmount"></span>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="inputCategory">Categoria</label>
+            <select id="inputCategory" class="field-input field-select">
+              <option value="">Selecionar...</option>
+              <optgroup label="Receitas">
+                <option value="salario">💼 Salário</option>
+                <option value="freelance">💻 Freelance</option>
+                <option value="investimento">📈 Investimento</option>
+                <option value="outros-receita">✨ Outros</option>
+              </optgroup>
+              <optgroup label="Despesas">
+                <option value="alimentacao">🍔 Alimentação</option>
+                <option value="transporte">🚗 Transporte</option>
+                <option value="moradia">🏠 Moradia</option>
+                <option value="saude">💊 Saúde</option>
+                <option value="lazer">🎮 Lazer</option>
+                <option value="educacao">📚 Educação</option>
+                <option value="roupas">👕 Roupas</option>
+                <option value="outros">📦 Outros</option>
+              </optgroup>
+            </select>
+            <span class="field-error" id="errorCategory"></span>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="inputDate">Data</label>
+            <input type="date" id="inputDate" class="field-input"/>
+            <span class="field-error" id="errorDate"></span>
+          </div>
+        </div>
+
+        <!-- id oculto para edição -->
+        <input type="hidden" id="editingId"/>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" id="btnCancel">Cancelar</button>
+        <button class="btn-save" id="btnSave">Salvar</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast de notificação -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
